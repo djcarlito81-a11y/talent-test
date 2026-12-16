@@ -1,235 +1,1071 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>底层搞钱天赋与职业赛道深度测评</title>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --card-border: #262b38;
-      --primary: #f59e0b;
-      --primary-light: #fbbf24;
-      --primary-bg: rgba(245, 158, 11, 0.12);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --danger: #ef4444;
-      --success: #10b981;
-    }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>底层搞钱天赋与职业赛道深度测评</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-border: #262b38;
+      --primary: #f59e0b;
+      --primary-light: #fbbf24;
+      --primary-bg: rgba(245, 158, 11, 0.12);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
 
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100vh;
-      padding: 20px 18px 40px;
-      display: flex;
-      flex-direction: column;
-    }
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+    }
 
-    .badge {
-      display: inline-block;
-      background: var(--primary-bg);
-      color: var(--primary-light);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
-      margin-bottom: 12px;
-    }
+    .badge {
+      display: inline-block;
+      background: var(--primary-bg);
+      color: var(--primary-light);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
 
-    h1 {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.35;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-    .subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 24px;
-    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
 
-    .feature-list {
-      list-style: none;
-      margin-bottom: 20px;
-    }
+    .feature-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
 
-    .feature-list li {
-      font-size: 13.5px;
-      color: #d1d5db;
-      padding: 8px 0;
-      border-bottom: 1px dashed #262b38;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .feature-list li {
+      font-size: 13.5px;
+      color: #d1d5db;
+      padding: 8px 0;
+      border-bottom: 1px dashed #262b38;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .feature-list li:last-child {
-      border-bottom: none;
-    }
+    .feature-list li:last-child {
+      border-bottom: none;
+    }
 
-    .feature-icon {
-      color: var(--primary);
-      font-weight: bold;
-    }
+    .feature-icon {
+      color: var(--primary);
+      font-weight: bold;
+    }
 
-    .input-group {
-      margin-bottom: 16px;
-    }
+    .input-group {
+      margin-bottom: 16px;
+    }
 
-    .input-label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
+    .input-label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
 
-    input[type="text"] {
-      width: 100%;
-      background: #0f1117;
-      border: 1px solid #374151;
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 16px;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+    input[type="text"] {
+      width: 100%;
+      background: #0f1117;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-    input[type="text"]:focus {
-      border-color: var(--primary);
-    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
 
-    .btn {
-      width: 100%;
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #111827;
-      border: none;
-      border-radius: 12px;
-      padding: 15px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active {
+      transform: scale(0.98);
+    }
 
-    .btn-outline {
-      background: transparent;
-      border: 1px solid #374151;
-      color: var(--text-muted);
-      margin-top: 12px;
-      font-size: 14px;
-      padding: 12px;
-    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #374151;
+      color: var(--text-muted);
+      margin-top: 12px;
+      font-size: 14px;
+      padding: 12px;
+    }
 
-    .error-msg {
-      color: var(--danger);
-      font-size: 13px;
-      text-align: center;
-      margin-top: 10px;
-      min-height: 20px;
-    }
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 20px;
+    }
 
-    /* 答题页样式 */
-    .hidden {
-      display: none !important;
-    }
+    /* 答题页样式 */
+    .hidden {
+      display: none !important;
+    }
 
-    .progress-wrap {
-      margin-bottom: 20px;
-    }
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
 
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
 
-    .progress-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: #262b38;
-      border-radius: 99px;
-      overflow: hidden;
-    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #262b38;
+      border-radius: 99px;
+      overflow: hidden;
+    }
 
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
 
-    .question-tag {
-      font-size: 12px;
-      color: var(--primary);
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
+    .question-tag {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
 
-    .question-title {
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.5;
-      margin-bottom: 20px;
-      color: #fff;
-    }
+    .question-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: #fff;
+    }
 
-    .options-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    .option-btn {
-      background: #13161f;
-      border: 1px solid #2b3140;
-      border-radius: 12px;
-      padding: 15px 16px;
-      text-align: left;
-      color: #e5e7eb;
-      font-size: 14.5px;
-      line-height: 1.45;
-     }
+    .option-btn {
+      background: #13161f;
+      border: 1px solid #2b3140;
+      border-radius: 12px;
+      padding: 15px 16px;
+      text-align: left;
+      color: #e5e7eb;
+      font-size: 14.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .option-btn:active, .option-btn.selected {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .option-letter {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 18px;
+    }
+
+    .nav-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .prev-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    /* 结果报告页 */
+    .report-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #262b38;
+      margin-bottom: 18px;
+    }
+
+    .archetype-label {
+      font-size: 12px;
+      color: var(--primary-light);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .archetype-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .archetype-slogan {
+      font-size: 13.5px;
+      color: #fbbf24;
+      background: var(--primary-bg);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    .radar-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0 6px;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .dim-item {
+      background: #12151d;
+      border: 1px solid #232836;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dim-name {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .dim-score {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .report-text {
+      font-size: 14px;
+      color: #d1d5db;
+      line-height: 1.7;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .job-tag {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .pitfall-tag {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+
+    .action-step {
+      background: #12151d;
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: #e5e7eb;
+    }
+
+    .footer-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 首页 / 授权码验证 -->
+    <div id="view-auth">
+      <div class="badge">天赋决策局 · 深度评估模型 V2.6</div>
+      <h1>底层搞钱天赋与职业赛道深度测评</h1>
+      <p class="subtitle">基于 6 大商业行为维度与 24 道真实决策场景，拆解你最顺手的变现路径与内耗盲区。</p>
+
+      <div class="card">
+        <ul class="feature-list">
+          <li><span class="feature-icon">✦</span> <strong>六维能力雷达图：</strong>量化破局、整合、敏锐、风控等核心禀赋</li>
+          <li><span class="feature-icon">✦</span> <strong>专属搞钱原型定位：</strong>看清你适合单干突围还是借势深耕</li>
+          <li><span class="feature-icon">✦</span> <strong>高匹配职业/副业清单：</strong>直接给出 4 个高胜率切入方向</li>
+          <li><span class="feature-icon">✦</span> <strong>内耗避坑与90天破局指南：</strong>停止在不顺手的赛道里消耗精力</li>
+        </ul>
+
+        <div class="input-group">
+          <label class="input-label">请输入订单附带的 6 位专属兑换码</label>
+          <input type="text" id="auth-code-input" maxlength="8" placeholder="例如：TF2026" />
+        </div>
+        <button class="btn" onclick="verifyAndStart()">解锁并开始测评（约 2 分钟）</button>
+        <div id="auth-error" class="error-msg"></div>
+      </div>
+
+      <p class="footer-tip">提示：请在安静状态下凭“第一直觉”作答，无需刻意美化选择。<br/>单码支持本机重复查看报告，建议测完直接截图保存长图。</p>
+    </div>
+
+    <!-- 2. 答题页 -->
+    <div id="view-quiz" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span id="progress-text">第 1 / 24 题</span>
+          <span id="progress-percent">4%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="q-dim-tag" class="question-tag">维度评估 · 场景决策</div>
+        <div id="q-title" class="question-title">题目加载中...</div>
+        <div id="q-options" class="options-list"></div>
+
+        <div class="nav-actions">
+          <button id="btn-prev" class="prev-link hidden" onclick="prevQuestion()">← 返回上一题</button>
+          <span style="font-size: 12px; color: #6b7280;">凭第一反应选择即可</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 结果报告页 -->
+    <div id="view-report" class="hidden">
+      <div class="card">
+        <div class="report-header">
+          <div class="archetype-label">你的核心搞钱天赋原型</div>
+          <div id="rep-name" class="archetype-name">--</div>
+          <div id="rep-slogan" class="archetype-slogan">--</div>
+        </div>
+
+        <div class="section-title">六维商业天赋雷达图</div>
+        <div class="radar-box" id="radar-container"></div>
+        <div class="dim-grid" id="dim-scores-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">底层变现优势深度拆解</div>
+        <p id="rep-advantage" class="report-text"></p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">最适配你的高胜率赛道（主业 / 副业）</div>
+        <p class="report-text" style="margin-bottom: 10px;">以下方向最契合你的能量流动方式，上手阻力最小：</p>
+        <div id="rep-jobs" class="tag-group"></div>
+
+        <div class="section-title" style="margin-top: 20px;">极易让你陷入内耗的“毒药岗位”</div>
+        <p class="report-text" style="margin-bottom: 10px;">哪怕薪资不错，长期干这些事也会迅速耗光你的心力：</p>
+        <div id="rep-pitfalls" class="tag-group"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">未来 90 天行动破局处方</div>
+        <div id="rep-actions"></div>
+      </div>
+
+      <button class="btn" onclick="alert('提示：请直接使用手机自带的【截屏 / 滚动截长图】功能保存完整报告，方便随时复盘！')">保存完整报告长图</button>
+      <button class="btn btn-outline" onclick="restartQuiz()">重新测试一次</button>
+      <p class="footer-tip">天赋决策局 · 愿你在顺手的赛道里事半功倍</p>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 授权码校验逻辑（内置固定码 + 算法动态校验规则）
+    // 规则说明：所有以 "TF" 开头，后跟 4 位数字且数字之和能被 7 整除的 6 位码均有效（如 TF1231, TF7000, TF2500 等）
+    // 同时内置白名单演示码：TF2026, VIP888, TEST99
+    // ==========================================
+    const STATIC_CODES = ["TF2026", "VIP888", "TEST99", "GO6666", "WIN888"];
+
+    function isValidCode(rawCode) {
+      const code = rawCode.trim().toUpperCase();
+      if (STATIC_CODES.includes(code)) return true;
+      // 规则：TF + 4位数字，4位数字之和是7的倍数（可批量生成上千个不重复发卡密）
+      if (/^TF\d{4}$/.test(code)) {
+        const digits = code.slice(2).split("").map(Number);
+        const sum = digits.reduce((a, b) => a + b, 0);
+        return sum % 7 === 0;
+      }
+      return false;
+    }
+
+    // 6大核心维度定义
+    // D1: 独立破局力 (Solo)
+    // D2: 资源整合力 (Social)
+    // D3: 信息敏锐度 (Trend)
+    // D4: 风险承受力 (Risk)
+    // D5: 深度专注力 (Focus)
+    // D6: 情绪抗压值 (Grit)
+    const DIMENSIONS = [
+      { key: "D1", name: "独立破局力" },
+      { key: "D2", name: "资源整合力" },
+      { key: "D3", name: "信息敏锐度" },
+      { key: "D4", name: "风险承受力" },
+      { key: "D5", name: "深度专注力" },
+      { key: "D6", name: "情绪抗压值" }
+    ];
+
+    // 24道高质量生活化场景题（每题对不同维度赋分）
+    const QUESTIONS = [
+      {
+        dim: "决策直觉",
+        q: "突然天降一笔 5 万元闲钱（不能存死期，必须用来折腾点事），你的第一反应是？",
+        options: [
+          { text: "立刻调研最近最火的小成本项目，先拿 2 万试水跑通闭环", scores: { D3: 3, D4: 3, D1: 1 } },
+          { text: "攒着当底气，或者找懂行的朋友合伙做个稳妥小生意", scores: { D2: 3, D6: 2 } },
+          { text: "花钱买顶级设备或报深度实战课，把自己的专业技能拉满", scores: { D5: 3, D1: 2 } },
+          { text: "拆成几份做稳健配置，绝不允许本金出现大幅亏损", scores: { D6: 3, D5: 1 } }
+        ]
+      },
+      {
+        dim: "协作偏好",
+        q: "接手一个从未做过的复杂任务，你最舒服的推进方式是？",
+        options: [
+          { text: "自己一个人静下来查资料、列框架，全流程自己掌控最省心", scores: { D1: 3, D5: 2 } },
+          { text: "先拉个小群，把擅长不同环节的人凑到一起分工搞定", scores: { D2: 4, D1: 1 } },
+          { text: "去网上找现成的爆款案例或模板，拆解后直接模仿升级", scores: { D3: 3, D1: 2 } },
+          { text: "先向有经验的前辈请教避坑指南，按标准步骤稳步推进", scores: { D6: 3, D5: 1 } }
+        ]
+      },
+      {
+        dim: "信息嗅觉",
+        q: "刷手机或和朋友聊天时，哪种信息最容易让你瞬间兴奋？",
+        options: [
+          { text: "“某个人靠一个冷门信息差/新平台规则，三个月赚了第一桶金”", scores: { D3: 4, D4: 2 } },
+          { text: "“某个行业大佬的深度复盘，把底层逻辑讲得极其透彻”", scores: { D5: 3, D1: 2 } },
+          { text: "“某个资源局或圈子正在招核心合伙人，人脉资源极强”", scores: { D2: 4, D3: 1 } },
+          { text: "“某项技能或资格证含金量极高，考下来就能端稳铁饭碗”", scores: { D6: 3, D5: 2 } }
+        ]
+      },
+      {
+        dim: "风险态度",
+        q: "面对两个工作/合作机会，你会毫不犹豫选哪一个？",
+        options: [
+          { text: "底薪极低但提成/分红上不封顶，做得好一年抵别人五年", scores: { D4: 4, D1: 2 } },
+          { text: "收入中等偏上且极其稳定，五险一金拉满，基本不会失业", scores: { D6: 4, D5: 1 } },
+          { text: "工作自由度极高，不坐班，允许你同时发展自己的副业", scores: { D1: 3, D3: 2 } },
+          { text: "平台大、抬头响，能接触到大量高端客户和行业核心人脉", scores: { D2: 4, D3: 1 } }
+        ]
+      },
+      {
+        dim: "心流状态",
+        q: "回忆一下，你过去最容易忘记时间、进入“心流”的状态是在做什么？",
+        options: [
+          { text: "独自研究一个难题、写方案、剪视频、做表或打磨作品细节", scores: { D5: 4, D1: 2 } },
+          { text: "跟人聊天谈判、撮合资源、组织活动或说服别人接受你的观点", scores: { D2: 4, D6: 1 } },
+          { text: "在各大平台搜集情报、对比数据、寻找规律或抢占先机", scores: { D3: 4, D5: 1 } },
+          { text: "在高压截止日期前极限冲刺，把一团乱麻理顺并按时交付", scores: { D6: 3, D4: 2 } }
+        ]
+      },
+      {
+        dim: "社交能量",
+        q: "参加一个 15 人以上的陌生人行业聚会，你的真实状态通常是？",
+        options: [
+          { text: "如鱼得水，能很快和几个关键人物聊熟并加上微信", scores: { D2: 4, D3: 1 } },
+          { text: "有点耗电，更倾向于找一两个同频的人深度聊干货", scores: { D5: 3, D1: 1 } },
+          { text: "默默观察全场谁最有价值、谁在吹牛，看准了再精准出击", scores: { D3: 3, D6: 2 } },
+          { text: "能不去就不去，有这时间不如回家多研究点赚钱门道", scores: { D1: 4, D5: 1 } }
+        ]
+      },
+      {
+        dim: "挫败反应",
+        q: "花了一个月心血做的项目/方案突然被全盘否定，你的第一反应是？",
+        options: [
+          { text: "短暂郁闷后立刻复盘问题出在哪，连夜改出一版更狠的", scores: { D6: 4, D5: 1 } },
+          { text: "觉得此路不通，马上掉头换下一个更有潜力的方向", scores: { D3: 3, D4: 2 } },
+          { text: "找懂行的人吐槽并请教，看看能不能换个渠道重新包装卖出去", scores: { D2: 3, D3: 2 } },
+          { text: "极度讨厌被外行指手画脚，暗下决心以后一定要自己当老板", scores: { D1: 4, D4: 1 } }
+        ]
+      },
+      {
+        dim: "执行风格",
+        q: "你买了一套非常想学的实战课程或工具书，通常的结局是？",
+        options: [
+          { text: "直接跳到最核心的实操章节，边干边学，先做出结果再说", scores: { D1: 3, D4: 2, D3: 1 } },
+          { text: "从头到尾做笔记、建知识库，把每个细节都吃透才肯动手", scores: { D5: 4, D6: 1 } },
+          { text: "学完立刻找人分享交流，甚至把课程精华整理出来卖给别人", scores: { D2: 3, D3: 3 } },
+          { text: "囤着占了大部分，只有遇到急需解决的痛点时才会翻出来查", scores: { D6: 2, D3: 2 } }
+        ]
+      },
+      {
+        dim: "规则态度",
+        q: "在公司或团队里，如果发现现有的规章流程极其死板、效率低下，你会？",
+        options: [
+          { text: "表面答应，私下用自己的野路子把结果漂亮地搞定", scores: { D1: 3, D3: 3 } },
+          { text: "直接向领导提优化建议，争取拿到更高的主导权", scores: { D2: 3, D4: 2 } },
+          { text: "既然规则如此，就按部就班不出错，把精力留给下班后的自己", scores: { D6: 3, D1: 2 } },
+          { text: "用工具或自动化脚本把繁琐流程简化，自己省出时间摸鱼学习", scores: { D5: 3, D3: 2 } }
+        ]
+      },
+      {
+        dim: "消费与投资观",
+        q: "以下哪种花钱方式，你觉得最“值”、最不心疼？",
+        options: [
+          { text: "花钱买流量、投广告、测试新产品样本（用钱生钱的测试成本）", scores: { D4: 4, D3: 2 } },
+          { text: "请关键人物吃饭喝茶、送礼维护关系（人脉杠杆成本）", scores: { D2: 4, D6: 1 } },
+          { text: "升级电脑硬件、买效率软件、打造个人工作台（生产力成本）", scores: { D5: 3, D1: 3 } },
+          { text: "存进高息账户或买黄金，看着余额稳步增长最有安全感", scores: { D6: 4 } }
+        ]
+      },
+      {
+        dim: "竞争意识",
+        q: "看到身边一个能力不如你的人，因为踩中风口突然赚了大钱，你会？",
+        options: [
+          { text: "立刻拆解他到底是怎么赚钱的，看看自己能不能复制甚至超越", scores: { D3: 4, D1: 2 } },
+          { text: "主动去祝贺并请教，看看能不能顺势搭上他的顺风车合作", scores: { D2: 4, D3: 1 } },
+          { text: "内心波澜不惊，相信风口来的快去的也快，深耕自己的壁垒更稳", scores: { D5: 3, D6: 3 } },
+          { text: "有点焦虑，开始反思自己是不是太保守、太不敢下注了", scores: { D4: 3, D1: 1 } }
+        ]
+      },
+      {
+        dim: "时间管理",
+        q: "如果让你自己安排一整天的日程，没有老板管你，你最可能怎么过？",
+        options: [
+          { text: "睡到自然醒，但一旦进入状态能连续高强度干到凌晨三点", scores: { D1: 4, D5: 2 } },
+          { text: "列出清晰的待办清单，按时间块一项项打勾完成", scores: { D6: 3, D5: 3 } },
+          { text: "约不同的人喝咖啡聊项目，在碰撞中找新机会", scores: { D2: 4, D3: 1 } },
+          { text: "花大半天时间刷全网动态、盯盘或找灵感，突然想到点子立刻开干", scores: { D3: 3, D4: 2 } }
+        ]
+      },
+      {
+        dim: "沟通特长",
+        q: "朋友们平时找你帮忙，最常是因为看中你的哪项能力？",
+        options: [
+          { text: "脑子活、点子多，总能找到别人不知道的渠道或省钱/赚钱路子", scores: { D3: 4, D1: 1 } },
+          { text: "靠谱、专业强，交给你办的事细节拉满，从来不会掉链子", scores: { D5: 4, D6: 2 } },
+          { text: "路子广、会说话，找你牵线搭桥或者谈判特别容易成", scores: { D2: 4, D6: 1 } },
+          { text: "心态稳、有主见，遇到大事慌神时找你拿主意特别定心", scores: { D6: 3, D4: 2 } }
+        ]
+      },
+      {
+        dim: "厌恶清单",
+        q: "以下哪种工作场景最让你感到窒息、想立刻辞职？",
+        options: [
+          { text: "每天重复一模一样的机械流水线操作，没有任何自主发挥空间", scores: { D1: 3, D3: 2, D4: 1 } },
+          { text: "每天要陪笑脸维系无意义的酒局应酬，讨好不喜欢的人", scores: { D5: 3, D1: 3 } },
+          { text: "朝令夕改、毫无规划，天天救火且没有任何安全保障", scores: { D6: 4, D5: 1 } },
+          { text: "一个人关在小黑屋里对着电脑敲代码/写材料，一整天不跟人说话", scores: { D2: 4, D3: 1 } }
+        ]
+      },
+      {
+        dim: "副业起盘",
+        q: "假设你今晚决定开启一个零成本副业，你最倾向于哪种切入点？",
+        options: [
+          { text: "做信息搬运/热点账号/虚拟资料，靠流量差价快速出单", scores: { D3: 4, D4: 2 } },
+          { text: "把自己的某项手艺、专业经验打包成咨询或定制服务卖给精准客户", scores: { D5: 3, D1: 3 } },
+          { text: "当中间商/经纪人，一手对接货源/技术，一手对接需求方赚佣金", scores: { D2: 4, D3: 2 } },
+          { text: "先利用业余时间慢慢考证或打磨一个长期资产，不急于求成", scores: { D6: 3, D5: 2 } }
+        ]
+      },
+      {
+        dim: "谈判博弈",
+        q: "在买大件商品或谈合作价格时，你的典型风格是？",
+        options: [
+          { text: "提前把全网底价和对方成本摸得一清二楚，精准砍到对方心理底线", scores: { D3: 3, D5: 2, D6: 1 } },
+          { text: "擅长画饼和共赢思维，让对方觉得跟你合作以后能赚更多", scores: { D2: 4, D4: 2 } },
+          { text: "懒得磨嘴皮子，价格合适直接拍板，不合适转身就走", scores: { D1: 4, D4: 1 } },
+          { text: "看重售后保障和合同条款，宁可多花一点钱也要买个绝对放心", scores: { D6: 4 } }
+        ]
+      },
+      {
+        dim: "学习驱动力",
+        q: "什么情况下你的学习效率高得惊人？",
+        options: [
+          { text: "只要学会这招，下周就能直接变现赚到钱", scores: { D4: 3, D3: 3 } },
+          { text: "我对这个领域的底层原理产生了极强的好奇心，不搞懂睡不着", scores: { D5: 4, D1: 1 } },
+          { text: "周围有一群厉害的同行在卷，我不想在圈子里掉队", scores: { D2: 3, D6: 2 } },
+          { text: "一旦学会这个，我就再也不用求任何人、可以彻底独立了", scores: { D1: 4, D6: 1 } }
+        ]
+      },
+      {
+        dim: "压力阈值",
+        q: "当同时有 4 件紧急事情压在身上时，你的真实表现是？",
+        options: [
+          { text: "肾上腺素飙升，大脑异常清醒，迅速排好优先级逐个击破", scores: { D6: 4, D4: 2 } },
+          { text: "立刻把其中 2 件外包或分配给别人，自己只抓最核心的那 1 件", scores: { D2: 3, D1: 2 } },
+          { text: "有点烦躁，必须关掉所有消息通知，一件一件按顺序死磕完", scores: { D5: 3, D1: 2 } },
+          { text: "会先找找有没有偷懒/批量处理的捷径工具，绝不硬扛", scores: { D3: 3, D1: 2 } }
+        ]
+      },
+      {
+        dim: "成就感来源",
+        q: "以下哪件事带给你的爽感最持久？",
+        options: [
+          { text: "银行卡余额实打实涨了一大截，且完全是靠自己本事赚来的", scores: { D1: 3, D4: 3 } },
+          { text: "做出一个连同行都惊叹的高水准作品/系统/方案", scores: { D5: 4, D1: 1 } },
+          { text: "在某个圈子里颇有声望，大家都愿意卖你面子、找你办事", scores: { D2: 4, D6: 1 } },
+          { text: "提前预判了一个趋势，事实证明你的眼光比周围所有人都准", scores: { D3: 4, D4: 1 } }
+        ]
+      },
+      {
+        dim: "合伙态度",
+        q: "如果有人找你合伙创业，你最看重对方的什么特质？",
+        options: [
+          { text: "对方有现成的客户渠道或资金，我只管负责技术/产品交付", scores: { D5: 3, D1: 2 } },
+          { text: "对方执行力超强、踏实肯干，我来负责对外谈业务和搞流量", scores: { D2: 4, D3: 2 } },
+          { text: "说实话，我更倾向于雇人而不是合伙，股权和决策权必须握在自己手里", scores: { D1: 4, D4: 2 } },
+          { text: "对方人品极其稳重靠谱，哪怕赚得慢一点也绝不会坑队友", scores: { D6: 4 } }
+        ]
+      },
+      {
+        dim: "商业直觉",
+        q: "路过一家生意突然爆火的街边小店，你脑子里第一秒在想什么？",
+        options: [
+          { text: "算账：它一天翻台几次、客单价多少、房租人工扣完能净赚多少", scores: { D4: 3, D5: 2, D6: 1 } },
+          { text: "看流量：它是靠抖音团购爆的，还是产品真有独门配方？能不能加盟或模仿？", scores: { D3: 4, D1: 1 } },
+          { text: "看老板：这老板真会来事，回头看看能不能认识一下聊聊供应链", scores: { D2: 4 } },
+          { text: "看品控：人这么多服务跟得上吗？估计火不过半年就得凉", scores: { D6: 3, D5: 2 } }
+        ]
+      },
+      {
+        dim: "失败止损",
+        q: "如果做一件事已经亏了 30% 的时间或金钱，但好像还有一点翻盘希望，你会？",
+        options: [
+          { text: "设定死线，到了节点没起色立刻砍掉止损，绝不恋战", scores: { D4: 3, D6: 3 } },
+          { text: "复盘底层逻辑，如果方向没错就咬牙死磕到底直到跑通", scores: { D5: 3, D6: 2, D1: 1 } },
+          { text: "赶紧找高手把脉，看看是不是缺了关键资源或宣传渠道", scores: { D2: 3, D3: 2 } },
+          { text: "低成本保留火种，同时立刻开辟第二条新战线对冲风险", scores: { D3: 3, D1: 2 } }
+        ]
+      },
+      {
+        dim: "理想财富形态",
+        q: "你内心深处最向往的赚钱状态是哪一种？",
+        options: [
+          { text: "一人公司模式：不养闲人、不看脸色，靠系统/内容/工具24小时自动收钱", scores: { D1: 4, D3: 2 } },
+          { text: "顶级专家模式：凭硬核专业壁垒吃饭，客户排队求着你出手，越老越吃香", scores: { D5: 4, D6: 2 } },
+          { text: "商业操盘手模式：整合多方资金、人才和渠道，做大盘子拿大头分红", scores: { D2: 4, D4: 2 } },
+          { text: "稳健收租模式：主业稳步晋升 + 优质资产现金流，睡得香、不焦虑", scores: { D6: 4, D5: 1 } }
+        ]
+      },
+      {
+        dim: "终极直觉",
+        q: "最后一道题：如果现在给你一张空白支票，填上你未来 3 年最想实现的突破，你会写？",
+        options: [
+          { text: "彻底摆脱死工资，拥有一套完全属于自己的赚钱机器", scores: { D1: 4, D4: 2 } },
+          { text: "抓住一个时代大风口，完成一次阶层跨越式的财富积累", scores: { D3: 3, D4: 4 } },
+          { text: "成为某个细分领域公认的顶尖高手，拥有极强的不可替代性", scores: { D5: 4, D6: 1 } },
+          { text: "建立起属于自己的核心圈层与团队，带一帮人一起把事业做大", scores: { D2: 4, D6: 2 } }
+        ]
+      }
+    ];
+
+    // 6大核心原型库（根据最高分维度匹配，并结合次高分做个性化微调）
+    const ARCHETYPES = {
+      D1: {
+        name: "独立破局者 · 一人军团",
+        slogan: "“不看任何人脸色，你自己就是一支完整的队伍”",
+        advantage: "你拥有极强的自主驱动力和闭环交付能力。在传统大厂或层级森严的机构里，繁琐的汇报与内耗会严重封印你的才华；一旦把你放到独立操盘的位置，你的学习速度、执行力和统筹能力会呈指数级爆发。你天生适合做“轻资产、高自主、少人际内耗”的生意。",
+        jobs: ["一人公司 / 独立开发者", "自媒体 IP 与知识付费", "自由职业顾问 / 独立设计师", "小型垂直电商 / 虚拟产品店主"],
+        pitfalls: ["纯执行层螺丝钉岗位", "高频无意义酒局应酬销售", "权责不清的多人合伙初创"],
+        actions: [
+          "第 1-30 天：停止在无效社交上浪费精力，盘点你最顺手的 1 项核心技能或工具能力，打包成标准化小产品。",
+          "第 31-60 天：跑通“公域内容引流 + 自动化交付”的最小闭环，哪怕先赚到第一笔 100 块被动收入。",
+          "第 61-90 天：用工具和外包替代重复劳动，坚决不轻易招全职员工，保持高毛利轻量化运转。"
+        ]
+      },
+      D2: {
+        name: "资源操盘手 · 商业连接器",
+        slogan: "“你最大的资产不是死磕技术，而是让对的人和对的资源产生化学反应”",
+        advantage: "你对人情世故、利益分配和圈层流动有着天然的敏感度。别人眼里的陌生人，在你眼里都是可拼接的资源节点。你不需要自己把所有苦活累活全干完，你的核心价值在于“定方向、拉人头、谈合作、分蛋糕”。越往后走，你的人脉复利越恐怖。",
+        jobs: ["大客户商务 / 渠道合伙人", "MCN / 供应链撮合经纪人", "创业项目联合创始人（对外）", "高端社群 / 商业圈层主理人"],
+        pitfalls: ["纯后台研发 / 枯燥数据分析", "完全不与人打交道的居家孤岛岗", "没有提成上限的死工资文职"],
+        actions: [
+          "第 1-30 天：梳理微信通讯录里的 30 个高价值联系人，主动发起 5 次高质量的一对一深度交流。",
+          "第 31-60 天：找到 1 个有强交付能力但缺客源的“技术/产品型伙伴”，由你负责前端搞流量和谈单。",
+          "第 61-90 天：建立自己的利益分配模板，把每一次撮合成功沉淀为长期分润管道。"
+        ]
+      },
+      D3: {
+        name: "风口猎手 · 信息差套利者",
+        slogan: "“哪里有流量洼地和新规则，你的嗅觉永远比别人快半拍”",
+        advantage: "你拥有极强的信息敏感度和网感，擅长从海量碎片信息中捕捉新平台、新工具、新需求的红利窗口。你讨厌一成不变的苦熬，喜欢用巧劲、用杠杆、用信息差实现快速破局。只要控制好贪心与节奏，你极易在红利期实现短期爆发式收益。",
+        jobs: ["新媒体爆款操盘手 / 投流手", "跨境电商 / 热门选品买手", "AI 工具应用与效率变现博主", "新兴平台早期红利淘金者"],
+        pitfalls: ["论资排辈的传统大型国企/机构", "十年如一日的传统制造业流水线", "需要极度耐得住寂寞的基础科研"],
+        actions: [
+          "第 1-30 天：每天固定花 40 分钟拆解全网最新起量的 3 个新玩法，建立自己的“商业灵感库”。",
+          "第 31-60 天：选定 1 个低成本试错项目（预算控制在 1000 元内），用 2 周时间快速测试市场反馈。",
+          "第 61-90 天：一旦跑出正反馈立刻放大复制；同时把赚到的快钱强制留存 50% 转入稳健资产。"
+        ]
+      },
+      D4: {
+        name: "高赔率博弈者 · 破局突击手",
+        slogan: "“平庸的安稳让你窒息，你天生属于高弹性、高回报的战场”",
+        advantage: "你具备普通人最稀缺的决断力与风险承受力。在大多数人还在犹豫、怕亏钱、怕丢面子的时候，你已经完成了下注和第一轮迭代。你对“赔率”极其敏感，适合在不确定性高、但天花板极高的领域里拿大结果。",
+        jobs: ["高提成大单销售 / 金融拓展", "自负盈亏的业务线负责人", "新兴赛道早期创业者", "量化/趋势策略交易研究"],
+        pitfalls: ["一眼望到头的低薪行政/客服", "惩罚犯错、不奖励突破的官僚体系", "缺乏激励机制的纯后台支持岗"],
+        actions: [
+          "第 1-30 天：彻底告别“只拿死工资”的岗位，哪怕在现有公司也要主动申请转入带业绩对赌的前线部门。",
+          "第 31-60 天：为自己设定清晰的“止损线”（单次试错最大亏损上限），学会用小成本去博大赔率。",
+          "第 61-90 天：复盘过去最成功的 2 次大胆决策，提炼出你的专属胜率模型，避免盲目冲动下注。"
+        ]
+      },
+      D5: {
+        name: "硬核壁垒专家 · 深度匠人",
+        slogan: "“把一件事做到极致，时间会帮你淘汰掉 95% 的浮躁竞争者”",
+        advantage: "你拥有罕见的深度专注力和系统化思考能力。在这个人人都想赚快钱的时代，你愿意沉下心去打磨底层专业壁垒、构建复杂系统或精进硬核手艺。你的财富曲线是典型的“厚积薄发型”——前期蓄力，一旦跨过临界点，议价权和不可替代性极强。",
+        jobs: ["资深技术架构 / 工程专家", "垂直领域高端顾问 / 律师 / 医生", "精品内容创作者 / 深度课程研发", "复杂系统/工具产品打造者"],
+        pitfalls: ["频繁切换方向的杂牌军项目", "需要靠吹牛和画饼维持的虚浮业务", "碎片化打断极多的行政打杂岗"],
+        actions: [
+          "第 1-30 天：砍掉 80% 无关紧要的杂事，锁定 1 个越老越吃香的硬核技能或细分领域深扎下去。",
+          "第 31-60 天：把你的专业积累可视化（写深度长文、做实战案例集或开发效率小工具），让高净值客户看见你。",
+          "第 61-90 天：主动提高客单价，放弃低价内卷客户，只服务真正认可你专业价值的精准人群。"
+        ]
+      },
+      D6: {
+        name: "稳健压舱石 · 长期主义赢家",
+        slogan: "“别人大起大落时你稳如泰山，笑到最后的往往是你”",
+        advantage: "你拥有极强的抗压能力、风控意识和秩序感。在团队或生意里，你是最让人放心的“定海神针”——别人负责冲锋陷阵，你负责守住底线、理顺流程、把控风险并确保现金流不断裂。你非常适合做“复利型、长周期、抗风险”的事业。",
+        jobs: ["大型项目经理 / 运营总监", "财务风控 / 审计 / 供应链管理", "体制内核心业务骨干 / 持证专业人士", "高复购本地生活 / 刚需服务店主"],
+        pitfalls: ["朝不保夕的纯赌博式投机项目", "毫无规则、天天靠情绪管理的草台班子", "极度依赖短期运气波动的行业"],
+        actions: [
+          "第 1-30 天：盘点你所在行业里最核心的刚需环节，考取 1 个高含金量资质或建立标准操作流程（SOP）。",
+          "第 31-60 天：主业稳步争取管理或核心风控席位，同时搭建一条低风险、可长期积累的副业现金流。",
+          "第 61-90 天：利用你的稳健优势，与 1 位擅长前端冲锋的伙伴搭档，形成“他攻你守”的黄金组合。"
+        ]
+      }
+    };
+
+    // 状态变量
+    let currentIdx = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+    // 验证授权码
+    function verifyAndStart() {
+      const input = document.getElementById("auth-code-input").value.trim().toUpperCase();
+      const errEl = document.getElementById("auth-error");
+
+      if (!input) {
+        errEl.textContent = "请输入订单附带的 6 位专属兑换码";
+        return;
+      }
+
+      if (!isValidCode(input)) {
+        errEl.textContent = "兑换码无效，请核对订单自动发货消息中的字母与数字";
+        return;
+      }
+
+      // 本地防刷限制：每个码在本机最多全新开启 3 次（兼容误触刷新）
+      const storageKey = "tf_usage_" + input;
+      const usedCount = parseInt(localStorage.getItem(storageKey) || "0", 10);
+      if (usedCount >= 3 && !STATIC_CODES.includes(input)) {
+        errEl.textContent = "该兑换码已达到最大使用次数限制";
+        return;
+      }
+      localStorage.setItem(storageKey, String(usedCount + 1));
+
+      errEl.textContent = "";
+      document.getElementById("view-auth").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    // 渲染当前题目
+    function renderQuestion() {
+      const total = QUESTIONS.length;
+      const item = QUESTIONS[currentIdx];
+      const percent = Math.round(((currentIdx + 1) / total) * 100);
+
+      document.getElementById("progress-text").textContent = `第 ${currentIdx + 1} / ${total} 题`;
+      document.getElementById("progress-percent").textContent = `${percent}%`;
+      document.getElementById("progress-fill").style.width = `${percent}%`;
+      document.getElementById("q-dim-tag").textContent = `维度评估 · ${item.dim}`;
+      document.getElementById("q-title").textContent = item.q;
+
+      const optionsEl = document.getElementById("q-options");
+      optionsEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}.</span><span>${opt.text}</span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsEl.appendChild(btn);
+      });
+
+      const prevBtn = document.getElementById("btn-prev");
+      if (currentIdx > 0) {
+        prevBtn.classList.remove("hidden");
+      } else {
+        prevBtn.classList.add("hidden");
+      }
+    }
+
+    // 选择选项并自动跳转
+    function selectOption(optIdx) {
+      userAnswers[currentIdx] = optIdx;
+      renderQuestion();
+
+      setTimeout(() => {
+        if (currentIdx < QUESTIONS.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          generateReport();
+        }
+      }, 180);
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    // 计算得分并生成报告
+    function generateReport() {
+      const rawScores = { D1: 0, D2: 0, D3: 0, D4: 0, D5: 0, D6: 0 };
+
+      QUESTIONS.forEach((q, qIdx) => {
+        const chosenIdx = userAnswers[qIdx];
+        if (chosenIdx !== null) {
+          const s = q.options[chosenIdx].scores;
+          for (const k in s) {
+            rawScores[k] += s[k];
+          }
+        }
+      });
+
+      // 归一化到 55 ~ 98 分区间，保证视觉饱满且区分度清晰
+      const maxPossible = 32;
+      const finalScores = {};
+      let bestDim = "D1";
+      let maxVal = -1;
+
+      DIMENSIONS.forEach(d => {
+        const ratio = Math.min(1, rawScores[d.key] / maxPossible);
+        const score = Math.round(56 + ratio * 42);
+        finalScores[d.key] = score;
+        if (rawScores[d.key] > maxVal) {
+          maxVal = rawScores[d.key];
+          bestDim = d.key;
+        }
+      });
+
+      const profile = ARCHETYPES[bestDim];
+
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-report").classList.remove("hidden");
+      window.scrollTo(0, 0);
+
+      document.getElementById("rep-name").textContent = profile.name;
+      document.getElementById("rep-slogan").textContent = profile.slogan;
+      document.getElementById("rep-advantage").textContent = profile.advantage;
+
+      // 渲染六维分数卡片
+      const gridEl = document.getElementById("dim-scores-grid");
+      gridEl.innerHTML = "";
+      DIMENSIONS.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "dim-item";
+        div.innerHTML = `<span class="dim-name">${d.name}</span><span class="dim-score">${finalScores[d.key]} 分</span>`;
+        gridEl.appendChild(div);
+      });
+
+      // 渲染适配赛道与避坑标签
+      const jobsEl = document.getElementById("rep-jobs");
+      jobsEl.innerHTML = profile.jobs.map(j => `<span class="job-tag">✓ ${j}</span>`).join("");
+
+      const pitEl = document.getElementById("rep-pitfalls");
+      pitEl.innerHTML = profile.pitfalls.map(p => `<span class="pitfall-tag">✕ ${p}</span>`).join("");
+
+      // 渲染90天行动步骤
+      const actEl = document.getElementById("rep-actions");
+      actEl.innerHTML = profile.actions.map(a => `<div class="action-step">${a}</div>`).join("");
+
+      // 绘制 SVG 雷达图
+      drawRadarChart(finalScores);
+    }
+
+    function drawRadarChart(scores) {
+      const size = 280;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 88;
+      const count = DIMENSIONS.length;
+
+      let gridPolygons = "";
+      [0.33, 0.66, 1].forEach(level => {
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const x = cx + radius * level * Math.cos(angle);
+          const y = cy + radius * level * Math.sin(angle);
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        gridPolygons += `<polygon points="${pts.join(" ")}" fill="none" stroke="#2b3140" stroke-width="1" />`;
+      });
+
+      let axesLines = "";
+      let labelsSvg = "";
+      const dataPoints = [];
+
+      DIMENSIONS.forEach((d, i) => {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const xEnd = cx + radius * Math.cos(angle);
+        const yEnd = cy + radius * Math.sin(angle);
+        axesLines += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="#2b3140" stroke-width="1" />`;
+
+        const valRatio = scores[d.key] / 100;
+        const px = cx + radius * valRatio * Math.cos(angle);
+        const py = cy + radius * valRatio * Math.sin(angle);
+        dataPoints.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+
+        const lx = cx + (radius + 26) * Math.cos(angle);
+        const ly = cy + (radius + 20) * Math.sin(angle) + 4;
+        labelsSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#d1d5db" font-size="11.5" text-anchor="middle">${d.name}</text>`;
+      });
+
+      const dataPolygon = `<polygon points="${dataPoints.join(" ")}" fill="rgba(245, 158, 11, 0.28)" stroke="#f59e0b" stroke-width="2.2" />`;
+      const dots = dataPoints.map(pt => {
+        const [x, y] = pt.split(",");
+        return `<circle cx="${x}" cy="${y}" r="3.5" fill="#fbbf24" />`;
+      }).join("");
+
+      document.getElementById("radar-container").innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          ${gridPolygons}
+          ${axesLines}
+          ${dataPolygon}
+          ${dots}
+          ${labelsSvg}
+        </svg>
+      `;
+    }
+
+    function restartQuiz() {
+      currentIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      document.getElementById("view-report").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>
