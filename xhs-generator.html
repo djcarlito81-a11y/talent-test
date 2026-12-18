@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小红书图文与文案一键生成工具 | 商业天赋测评</title>
+  <!-- 使用 Tailwind CSS 快速构建清爽现代工作台 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f4f5f7;
+      color: #18181b;
+    }
+    /* 隐藏滚动条但保留滚动能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 3:4 预览画布自适应容器 */
+    .canvas-preview-wrap {
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      border-radius: 0.875rem;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      background: #fff;
+    }
+    .canvas-preview-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* 轻提示动画 */
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(10px) translateX(-50%); }
+      15% { opacity: 1; transform: translateY(0) translateX(-50%); }
+      85% { opacity: 1; transform: translateY(0) translateX(-50%); }
+      100% { opacity: 0; transform: translateY(-6px) translateX(-50%); }
+    }
+    .toast-animate {
+      animation: fadeInOut 2.2s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-zinc-900 text-amber-400 flex items-center justify-center font-extrabold text-sm shrink-0">
+          XH
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 truncate">
+            小红书图文与文案工作台
+          </h1>
+          <p class="text-xs text-zinc-500 hidden sm:block">
+            单文件零依赖 · 3:4 高清出图 · 双号素材防重复
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRandomAll" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 active:scale-[0.98] text-zinc-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🎲</span>
+          <span>换一套选题</span>
+        </button>
+        <button id="btnDownloadAll" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <span>⬇️</span>
+          <span class="hidden sm:inline">下载全部 3 张图</span>
+          <span class="sm:hidden">全下载</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体三栏工作区 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- 左栏：控制面板 (3列) -->
+    <section class="lg:col-span-3 space-y-4">
+
+      <!-- 模式切换卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">1. 发布模式</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="modeOld" data-mode="old" class="mode-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition text-center">
+            老号 · 成交
+          </button>
+          <button id="modeNew" data-mode="new" class="mode-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition text-center">
+            新号 · 引流
+          </button>
+        </div>
+        <p id="modeHint" class="mt-2.5 text-xs text-zinc-500 leading-relaxed">
+          老号（效率局）模式：展示雷达图打码与原型对比，文案去价格、去敏感词，引导点下方商品卡片。
+        </p>
+      </div>
+
+      <!-- 配色皮肤切换卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">2. 高点击配色皮肤</h2>
+          <button id="btnRandomTheme" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">随机换肤</button>
+        </div>
+        <div id="themeList" class="grid grid-cols-2 gap-2.5">
+          <!-- 由 JS 动态渲染 -->
+        </div>
+      </div>
+
+      <!-- 封面文字微调卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">3. 封面文案微调</h2>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">顶部角标标签</label>
+          <input id="inputCoverSub" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" placeholder="例如：测测你适合上班还是单干" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">底部引导角标</label>
+          <input id="inputCoverFooter" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" placeholder="例如：右滑看六维能力雷达图 →" />
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 中栏：3张 3:4 竖版 Canvas 预览区 (5列) -->
+    <section class="lg:col-span-5 space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-900">实时预览（1080 × 1440 高清 PNG）</h2>
+            <p class="text-xs text-zinc-500">双号发布时请切换不同皮肤，物理错开首图防重复</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            3:4 标准比例
+          </span>
+        </div>
+
+        <!-- 3张图网格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-4">
+          <!-- 图 1 -->
+          <div class="space-y-2">
+            <div class="canvas-preview-wrap">
+              <canvas id="canvas1" width="1080" height="1440"></canvas>
+            </div>
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-semibold text-zinc-600">图 1 · 封面图</span>
+              <button data-download="1" class="dl-single text-xs font-semibold text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1.5 rounded-lg transition">
+                下载 PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- 图 2 -->
+          <div class="space-y-2">
+            <div class="canvas-preview-wrap">
+              <canvas id="canvas2" width="1080" height="1440"></canvas>
+            </div>
+            <div class="flex items-center justify-between px-1">
+              <span id="labelCanvas2" class="text-xs font-semibold text-zinc-600">图 2 · 雷达图</span>
+              <button data-download="2" class="dl-single text-xs font-semibold text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1.5 rounded-lg transition">
+                下载 PNG
+              </button>
+            </div>
+          </div>
+
+          <!-- 图 3 -->
+          <div class="space-y-2">
+            <div class="canvas-preview-wrap">
+              <canvas id="canvas3" width="1080" height="1440"></canvas>
+            </div>
+            <div class="flex items-center justify-between px-1">
+              <span id="labelCanvas3" class="text-xs font-semibold text-zinc-600">图 3 · 原型对比</span>
+              <button data-download="3" class="dl-single text-xs font-semibold text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1.5 rounded-lg transition">
+                下载 PNG
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新号模式下显示当前抽取的 3 道题提示 -->
+      <div id="pickedQuestionsBox" class="hidden bg-amber-50/70 rounded-2xl p-4 border border-amber-200/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-xs font-bold text-amber-900">当前随机抽取的 3 道互动题</h3>
+          <button id="btnRerollQuestions" class="text-xs font-semibold text-amber-800 hover:underline">换 3 道题</button>
+        </div>
+        <p id="pickedQuestionsSummary" class="text-xs text-amber-800/90 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- 右栏：文案与评论区话术 (4列) -->
+    <section class="lg:col-span-4 space-y-4">
+
+      <!-- 标题区（严格 20 字以内校验） -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-zinc-900">笔记标题（严格 ≤20 字）</h2>
+          <div class="flex items-center gap-2">
+            <span id="titleCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">0 / 20</span>
+            <button data-copy="inputNoteTitle" class="copy-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition">
+              复制
+            </button>
+          </div>
+        </div>
+        <input id="inputNoteTitle" type="text" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400" />
+        <p id="titleWarn" class="hidden text-xs font-semibold text-rose-600">
+          ⚠️ 已超过 20 字！小红书标题会被截断或无法发布，请删减几个字。
+        </p>
+
+        <!-- 快捷备选标题 -->
+        <div class="pt-1">
+          <p class="text-[11px] font-semibold text-zinc-400 mb-1.5">点击切换备选高点击标题：</p>
+          <div id="titlePresetList" class="flex flex-wrap gap-1.5">
+            <!-- JS 渲染 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 正文区 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-900">笔记正文（去敏感词版）</h2>
+            <p class="text-[11px] text-zinc-500">已过滤价格词与硬广敏感词</p>
+          </div>
+          <button data-copy="inputNoteBody" class="copy-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition">
+            复制
+          </button>
+        </div>
+        <textarea id="inputNoteBody" rows="10" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"></textarea>
+      </div>
+
+      <!-- 评论区置顶/回复话术 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="commentBoxTitle" class="text-sm font-bold text-zinc-900">评论区置顶话术</h2>
+            <p class="text-[11px] text-zinc-500">发完笔记后立刻复制发出并置顶</p>
+          </div>
+          <button data-copy="inputNoteComment" class="copy-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition">
+            复制
+          </button>
+        </div>
+        <textarea id="inputNoteComment" rows="6" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"></textarea>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 底部 Toast 提示容器 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 z-50 bg-zinc-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg">
+    已复制到剪贴板
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 内置数据：配色皮肤、题库（8道商业思维/副业/风控/竞争题）、文案模板
+     *************************************************************************/
+    const THEMES = [
+      {
+        id: 'yellow',
+        name: '亮黄黑字',
+        desc: '高醒目',
+        bg: '#FFE438',
+        cardBg: '#FFFFFF',
+        text: '#111111',
+        subText: '#3F3F46',
+        accent: '#111111',
+        accentText: '#FFE438',
+        border: '#111111',
+        tagBg: '#111111',
+        tagText: '#FFE438',
+        radarFill: 'rgba(17, 17, 17, 0.22)',
+        radarStroke: '#111111',
+        swatch: ['#FFE438', '#111111']
+      },
+      {
+        id: 'white',
+        name: '极简白底',
+        desc: '干货感',
+        bg: '#FFFFFF',
+        cardBg: '#F4F4F5',
+        text: '#111827',
+        subText: '#4B5563',
+        accent: '#E11D48',
+        accentText: '#FFFFFF',
+        border: '#E5E7EB',
+        tagBg: '#E11D48',
+        tagText: '#FFFFFF',
+        radarFill: 'rgba(225, 29, 72, 0.18)',
+        radarStroke: '#E11D48',
+        swatch: ['#FFFFFF', '#E11D48']
+      },
+      {
+        id: 'mint',
+        name: '薄荷清爽',
+        desc: '年轻风',
+        bg: '#DCFCE7',
+        cardBg: '#FFFFFF',
+        text: '#064E3B',
+        subText: '#065F46',
+        accent: '#059669',
+        accentText: '#FFFFFF',
+        border: '#6EE7B7',
+        tagBg: '#064E3B',
+        tagText: '#ECFDF5',
+        radarFill: 'rgba(5, 150, 105, 0.22)',
+        radarStroke: '#064E3B',
+        swatch: ['#DCFCE7', '#064E3B']
+      },
+      {
+        id: 'cream',
+        name: '暖米复古',
+        desc: '质感风',
+        bg: '#F7F1E5',
+        cardBg: '#FFFDF8',
+        text: '#292524',
+        subText: '#57534E',
+        accent: '#B45309',
+        accentText: '#FFFFFF',
+        border: '#D6D3D1',
+        tagBg: '#292524',
+        tagText: '#F7F1E5',
+        radarFill: 'rgba(180, 83, 9, 0.20)',
+        radarStroke: '#B45309',
+        swatch: ['#F7F1E5', '#B45309']
+      }
+    ];
+
+    // 真实商业决策题库（共 8 题，每次新号模式随机抽 3 题组合）
+    const QUESTION_BANK = [
+      {
+        id: 'q1',
+        category: '副业起盘',
+        question: '假设你今晚决定开启一个零成本副业，你最倾向哪种切入点？',
+        options: [
+          { key: 'A', text: '做信息搬运/热点账号/虚拟资料，靠流量差价快速出单' },
+          { key: 'B', text: '把自己的手艺或专业经验打包成咨询/定制服务' },
+          { key: 'C', text: '当中间商/经纪人，一手对接货源技术，一手对接需求方' },
+          { key: 'D', text: '利用业余时间慢慢打磨长期资产，不急于求成' }
+        ]
+      },
+      {
+        id: 'q2',
+        category: '风险态度',
+        question: '突然天降一笔 5 万元闲钱（必须用来折腾点事），你的第一反应是？',
+        options: [
+          { key: 'A', text: '立刻调研最火的小成本项目，先拿 2 万试水跑通闭环' },
+          { key: 'B', text: '找懂行的朋友合伙做个稳妥小生意，优势互补' },
+          { key: 'C', text: '花钱买顶级设备或深度实战，把专业技能拉满' },
+          { key: 'D', text: '拆成几份做稳健配置，绝不允许本金大幅亏损' }
+        ]
+      },
+      {
+        id: 'q3',
+        category: '竞争意识',
+        question: '看到身边一个能力不如你的人踩中风口赚了大钱，你会？',
+        options: [
+          { key: 'A', text: '立刻拆解他到底怎么赚钱的，看自己能不能复制超越' },
+          { key: 'B', text: '主动去祝贺并请教，看看能不能顺势搭顺风车合作' },
+          { key: 'C', text: '内心波澜不惊，相信风口来去快，继续深耕自己壁垒' },
+          { key: 'D', text: '有点焦虑，反思自己是不是太保守、不敢下注' }
+        ]
+      },
+      {
+        id: 'q4',
+        category: '时间分配',
+        question: '周末突然多出整整 12 小时不受打扰的时间，你最想用来做什么？',
+        options: [
+          { key: 'A', text: '研究最近爆火的流量玩法，试着发 3 条内容测反馈' },
+          { key: 'B', text: '约两个不同行业的高手喝咖啡，聊聊合作机会' },
+          { key: 'C', text: '闷头打磨一个工具/作品，哪怕短期没人看也想做精' },
+          { key: 'D', text: '复盘这一个月的收支与时间账本，优化下周计划' }
+        ]
+      },
+      {
+        id: 'q5',
+        category: '变现偏好',
+        question: '如果给你选一种最舒服的收入结构，你更想要哪一种？',
+        options: [
+          { key: 'A', text: '抓一波机会就能快速入账，现金流越快越好' },
+          { key: 'B', text: '靠人脉和资源撮合拿佣金，不自己做最累的交付' },
+          { key: 'C', text: '客单价高、客户精准，靠口碑和复购慢慢滚雪球' },
+          { key: 'D', text: '波动极小、可预期性强，睡醒就知道今天大概赚多少' }
+        ]
+      },
+      {
+        id: 'q6',
+        category: '挫折应对',
+        question: '花了一个月筹备的新项目上线第一天几乎没人看，你会？',
+        options: [
+          { key: 'A', text: '当天就改封面、换标题、换话术，马上测第二版' },
+          { key: 'B', text: '找已经拿到结果的前辈复盘，看是不是切入角度错了' },
+          { key: 'C', text: '静下心检查产品本身是不是不够好，继续打磨细节' },
+          { key: 'D', text: '设定止损线，如果 7 天还没起色就果断停掉换方向' }
+        ]
+      },
+      {
+        id: 'q7',
+        category: '团队协作',
+        question: '如果要和别人合伙做事，你最怕遇到哪种情况？',
+        options: [
+          { key: 'A', text: '节奏太慢、天天开会讨论，错过最好的窗口期' },
+          { key: 'B', text: '对方不讲信任、凡事藏私，没法一起把蛋糕做大' },
+          { key: 'C', text: '对方只追短期快钱，不在乎交付质量和长期口碑' },
+          { key: 'D', text: '账目不清、风险失控，盲目垫钱或承诺过头' }
+        ]
+      },
+      {
+        id: 'q8',
+        category: '职业选择',
+        question: '面前有两份机会，你的直觉会毫不犹豫选哪边？',
+        options: [
+          { key: 'A', text: '无底薪但提成极高、天花板很高的新兴小团队' },
+          { key: 'B', text: '能接触大量老板和行业资源的商务/运营岗' },
+          { key: 'C', text: '能把一项硬技能练到前 5% 的垂直专业岗' },
+          { key: 'D', text: '体系成熟、流程稳定、抗周期能力强的大平台' }
+        ]
+      }
+    ];
+
+    // 老号标题库（均严格 ≤20 字，无敏感词）
+    const OLD_TITLES = [
+      '为什么你越努力越内耗？一张图看懂天赋',
+      '2分钟测出你的副业天赋与高胜率赛道',
+      '副业总踩坑？测测你适合哪种赚钱体质',
+      '别硬扛了！测出你最轻松的变现模式',
+      '你是单干型还是整合型？24题深度自测'
+    ];
+
+    // 新号标题库（均严格 ≤20 字）
+    const NEW_TITLES = [
+      '3道题测测你这辈子靠什么赚钱最轻松',
+      '今晚就想搞副业，你是哪种赚钱体质？',
+      '选A还是选B？测你适合上班还是单干',
+      '3个选择暴露你的副业天赋，对号入座',
+      '凭直觉选3个字母，测出你的高胜率赛道'
+    ];
+
+    // 老号封面钩子预设
+    const OLD_COVERS = [
+      { tag: '24题深度自测', title: '为什么你越努力\n越容易内耗？', sub: '测出你的底层天赋与高胜率赛道', footer: '右滑看六维能力雷达图 →' },
+      { tag: '商业原型测评', title: '别再盲目跟风\n做副业了！', sub: '2 分钟看清你适合单干还是深耕', footer: '右滑看 3 大典型原型对比 →' },
+      { tag: '职业赛道指南', title: '用最不擅长的方式\n当然赚得累', sub: '一张六维雷达图，量化你的核心禀赋', footer: '完整报告含 4 个匹配方向 →' }
+    ];
+
+    // 新号封面钩子预设
+    const NEW_COVERS = [
+      { tag: '3道题自测', title: '今晚就想搞副业\n你的第一反应？', sub: '3 个字母测出你的赚钱体质', footer: '评论区打字母看解析 →' },
+      { tag: '互动小测试', title: '你适合上班\n还是出来单干？', sub: '凭直觉选 A/B/C/D，超准', footer: '右滑开始做第 1 题 →' },
+      { tag: '商业思维自测', title: '这辈子你靠什么\n变现最轻松？', sub: '3 道真实决策题，测完对答案', footer: '把你的字母打在评论区 →' }
+    ];
+
+    /*************************************************************************
+     * 2. 应用状态管理
+     *************************************************************************/
+    const state = {
+      mode: 'old',           // 'old' | 'new'
+      themeId: 'yellow',     // 当前配色 id
+      pickedQuestions: [],   // 新号模式随机抽取的 3 道题
+      coverIndex: 0
+    };
+
+    // DOM 元素引用
+    const el = {
+      modeOld: document.getElementById('modeOld'),
+      modeNew: document.getElementById('modeNew'),
+      modeHint: document.getElementById('modeHint'),
+      themeList: document.getElementById('themeList'),
+      btnRandomTheme: document.getElementById('btnRandomTheme'),
+      btnRandomAll: document.getElementById('btnRandomAll'),
+      btnDownloadAll: document.getElementById('btnDownloadAll'),
+      btnRerollQuestions: document.getElementById('btnRerollQuestions'),
+      inputTag: document.getElementById('inputTag'),
+      inputCoverTitle: document.getElementById('inputCoverTitle'),
+      inputCoverSub: document.getElementById('inputCoverSub'),
+      inputCoverFooter: document.getElementById('inputCoverFooter'),
+      canvas1: document.getElementById('canvas1'),
+      canvas2: document.getElementById('canvas2'),
+      canvas3: document.getElementById('canvas3'),
+      labelCanvas2: document.getElementById('labelCanvas2'),
+      labelCanvas3: document.getElementById('labelCanvas3'),
+      pickedQuestionsBox: document.getElementById('pickedQuestionsBox'),
+      pickedQuestionsSummary: document.getElementById('pickedQuestionsSummary'),
+      inputNoteTitle: document.getElementById('inputNoteTitle'),
+      titleCountBadge: document.getElementById('titleCountBadge'),
+      titleWarn: document.getElementById('titleWarn'),
+      titlePresetList: document.getElementById('titlePresetList'),
+      inputNoteBody: document.getElementById('inputNoteBody'),
+      inputNoteComment: document.getElementById('inputNoteComment'),
+      commentBoxTitle: document.getElementById('commentBoxTitle'),
+      toast: document.getElementById('toast')
+    };
+
+    function getCurrentTheme() {
+      return THEMES.find(t => t.id === state.themeId) || THEMES[0];
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden', 'toast-animate');
+      void el.toast.offsetWidth; // 强制重绘以重新触发动画
+      el.toast.classList.add('toast-animate');
+      setTimeout(() => el.toast.classList.add('hidden'), 2300);
+    }
+
+    // 从题库随机抽取不重复的 3 道题
+    function pickRandomQuestions() {
+      const shuffled = [...QUESTION_BANK].sort(() => Math.random() - 0.5);
+      state.pickedQuestions = shuffled.slice(0, 3);
+      if (state.pickedQuestions.length === 3) {
+        el.pickedQuestionsSummary.textContent = state.pickedQuestions
+          .map((q, idx) => `${idx + 1}.【${q.category}】${q.question.slice(0, 18)}…`)
+          .join('  |  ');
+      }
+    }
+
+    /*************************************************************************
+     * 3. Canvas 绘图工具函数（高清 1080x1440 排版）
+     *************************************************************************/
+    const W = 1080;
+    const H = 1440;
+    const FONT_FAMILY = '"PingFang SC", "Microsoft YaHei", "Inter", sans-serif';
+
+    // 圆角矩形绘制
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // 自动换行文本绘制，返回结束时的 y 坐标
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, align = 'left') {
+      ctx.textAlign = align;
+      const chars = text.split('');
+      let line = '';
+      let currentY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currentY);
+          line = chars[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currentY);
+        currentY += lineHeight;
+      }
+      return currentY;
+    }
+
+    // 装饰性背景网格/圆点（提升质感且防单调）
+    function drawBackdropDecor(ctx, theme) {
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 细微边框框架
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 4;
+      roundRect(ctx, 40, 40, W - 80, H - 80, 40);
+      ctx.stroke();
+
+      // 角落极简几何点缀
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = theme.text;
+      ctx.beginPath();
+      ctx.arc(W - 120, 180, 140, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(140, H - 200, 110, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 图 1：大字报高对比封面图 ----------
+    function renderCanvas1() {
+      const ctx = el.canvas1.getContext('2d');
+      const theme = getCurrentTheme();
+      drawBackdropDecor(ctx, theme);
+
+      const tag = el.inputTag.value.trim() || (state.mode === 'old' ? '24题深度自测' : '3道题自测');
+      const rawTitle = el.inputCoverTitle.value.trim() || '测出你的\n底层赚钱天赋';
+      const sub = el.inputCoverSub.value.trim();
+      const footer = el.inputCoverFooter.value.trim();
+
+      // 顶部标签胶囊
+      ctx.font = `700 40px ${FONT_FAMILY}`;
+      const tagMetrics = ctx.measureText(tag);
+      const tagW = tagMetrics.width + 88;
+      const tagH = 82;
+      const tagX = (W - tagW) / 2;
+      const tagY = 180;
+
+      ctx.fillStyle = theme.tagBg;
+      roundRect(ctx, tagX, tagY, tagW, tagH, 41);
+      ctx.fill();
+
+      ctx.fillStyle = theme.tagText;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, W / 2, tagY + tagH / 2 + 2);
+
+      // 中间超大钩子标题（按回车分行）
+      const lines = rawTitle.split('\n').filter(l => l.trim().length > 0);
+      const fontSize = lines.length >= 3 ? 104 : (Math.max(...lines.map(l => l.length)) > 8 ? 96 : 116);
+      const lineHeight = fontSize * 1.28;
+      const totalTitleH = lines.length * lineHeight;
+      let startY = (H / 2) - (totalTitleH / 2) - 40;
+
+      ctx.font = `900 ${fontSize}px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lineHeight;
+        // 给最后一行加个高亮下划线块，提升吸睛度
+        if (idx === lines.length - 1) {
+          const w = ctx.measureText(line).width + 36;
+          ctx.save();
+          ctx.fillStyle = theme.id === 'yellow' ? '#FFFFFF' : theme.accent;
+          ctx.globalAlpha = theme.id === 'yellow' ? 0.9 : 0.16;
+          roundRect(ctx, (W - w) / 2, y + fontSize * 0.72, w, 38, 12);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = theme.text;
+        ctx.fillText(line, W / 2, y);
+      });
+
+      // 副标题卡片
+      if (sub) {
+        const subY = startY + totalTitleH + 64;
+        ctx.font = `600 44px ${FONT_FAMILY}`;
+        const subW = Math.min(ctx.measureText(sub).width + 90, W - 160);
+        const subH = 96;
+        ctx.fillStyle = theme.cardBg;
+        roundRect(ctx, (W - subW) / 2, subY, subW, subH, 24);
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.subText;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sub, W / 2, subY + subH / 2 + 2);
+      }
+
+      // 底部引导角标
+      if (footer) {
+        const fY = H - 200;
+        ctx.fillStyle = theme.accent;
+        roundRect(ctx, 140, fY, W - 280, 96, 48);
+        ctx.fill();
+
+        ctx.fillStyle = theme.accentText;
+        ctx.font = `700 40px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(footer, W / 2, fY + 50);
+      }
+    }
+
+    // ---------- 图 2：老号画六维雷达图 / 新号画第 1 题 ----------
+    function renderCanvas2() {
+      const ctx = el.canvas2.getContext('2d');
+      const theme = getCurrentTheme();
+      drawBackdropDecor(ctx, theme);
+
+      if (state.mode === 'old') {
+        // 老号：六维能力雷达图（局部模糊打码效果示意）
+        ctx.fillStyle = theme.tagBg;
+        roundRect(ctx, 90, 100, 320, 68, 34);
+        ctx.fill();
+        ctx.fillStyle = theme.tagText;
+        ctx.font = `700 32px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('测评报告预览', 250, 136);
+
+        ctx.fillStyle = theme.text;
+        ctx.font = `800 62px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('你的六维能力雷达图', 90, 210);
+
+        ctx.fillStyle = theme.subText;
+        ctx.font = `500 34px ${FONT_FAMILY}`;
+        ctx.fillText('量化破局、整合、敏锐、风控等底层禀赋', 90, 295);
+
+        // 雷达图白色底板
+        ctx.fillStyle = theme.cardBg;
+        roundRect(ctx, 80, 380, W - 160, 740, 36);
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 绘制六边形网格
+        const cx = W / 2;
+        const cy = 740;
+        const maxR = 230;
+        const dims = ['破局力', '整合力', '敏锐度', '风控力', '执行力', '复利感'];
+        const values = [0.88, 0.72, 0.92, 0.64, 0.80, 0.76];
+
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        for (let level = 1; level <= 4; level++) {
+          const r = (maxR * level) / 4;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+            const px = cx + Math.cos(angle) * r;
+            const py = cy + Math.sin(angle) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // 轴线与维度文字
+        ctx.font = `700 34px ${FONT_FAMILY}`;
+        ctx.fillStyle = theme.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+          ctx.strokeStyle = theme.border;
+          ctx.stroke();
+
+          const lx = cx + Math.cos(angle) * (maxR + 72);
+          const ly = cy + Math.sin(angle) * (maxR + 58);
+          ctx.fillText(dims[i], lx, ly);
+        }
+
+        // 数据多边形
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          const r = maxR * values[i];
+          const px = cx + Math.cos(angle) * r;
+          const py = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = theme.radarFill;
+        ctx.fill();
+        ctx.strokeStyle = theme.radarStroke;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // 数据圆点
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+          const r = maxR * values[i];
+          const px = cx + Math.cos(angle) * r;
+          const py = cy + Math.sin(angle) * r;
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fillStyle = theme.radarStroke;
+          ctx.fill();
+        }
+
+        // 中心“示意打码”水印胶囊
+        ctx.fillStyle = theme.tagBg;
+        roundRect(ctx, cx - 150, cy - 34, 300, 68, 34);
+        ctx.fill();
+        ctx.fillStyle = theme.tagText;
+        ctx.font = `700 28px ${FONT_FAMILY}`;
+        ctx.fillText('结果示意 · 测后生成', cx, cy + 2);
+
+        // 底部说明
+        ctx.fillStyle = theme.text;
+        ctx.font = `700 36px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('✅ 含专属原型定位  ✅ 4 个匹配赛道  ✅ 避坑指南', W / 2, 1230);
+      } else {
+        // 新号：渲染抽取的第 1 题卡片
+        const q = state.pickedQuestions[0] || QUESTION_BANK[0];
+        renderQuestionCard(ctx, theme, q, '第 1 题 / 共 3 题', '记下你的字母，右滑看第 2 题 →');
+      }
+    }
+
+    // ---------- 图 3：老号画 3 大原型对比 / 新号画第 2 题+互动引导 ----------
+    function renderCanvas3() {
+      const ctx = el.canvas3.getContext('2d');
+      const theme = getCurrentTheme();
+      drawBackdropDecor(ctx, theme);
+
+      if (state.mode === 'old') {
+        ctx.fillStyle = theme.tagBg;
+        roundRect(ctx, 90, 100, 320, 68, 34);
+        ctx.fill();
+        ctx.fillStyle = theme.tagText;
+        ctx.font = `700 32px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('核心原型对比', 250, 136);
+
+        ctx.fillStyle = theme.text;
+        ctx.font = `800 60px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('你是哪种底层体质？', 90, 210);
+
+        const items = [
+          { badge: '敏捷破局型', desc: '嗅觉敏锐、执行力极强。最适合轻资产、快周转的信息差或流量项目，最忌讳准备太久错过窗口。' },
+          { badge: '借势整合型', desc: '懂人情、重合作、善链接。单打独斗容易内耗，靠整合资源与专业背书拿结果最轻松。' },
+          { badge: '壁垒深耕型', desc: '风控意识强、沉得住气。不适合追短平快风口，更适合打磨一门硬手艺或长期资产吃复利。' }
+        ];
+
+        let cardY = 330;
+        items.forEach((item) => {
+          ctx.fillStyle = theme.cardBg;
+          roundRect(ctx, 84, cardY, W - 168, 250, 28);
+          ctx.fill();
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = theme.accent;
+          roundRect(ctx, 124, cardY + 34, 240, 56, 16);
+          ctx.fill();
+          ctx.fillStyle = theme.accentText;
+          ctx.font = `700 32px ${FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.badge, 244, cardY + 63);
+
+          ctx.fillStyle = theme.text;
+          ctx.font = `500 34px ${FONT_FAMILY}`;
+          ctx.textBaseline = 'top';
+          drawWrappedText(ctx, item.desc, 124, cardY + 114, W - 248, 52, 'left');
+
+          cardY += 290;
+        });
+
+        // 底部引导
+        ctx.fillStyle = theme.tagBg;
+        roundRect(ctx, 120, H - 190, W - 240, 96, 48);
+        ctx.fill();
+        ctx.fillStyle = theme.tagText;
+        ctx.font = `700 36px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('完整 24 题自测 · 点笔记下方自取', W / 2, H - 140);
+      } else {
+        // 新号：渲染抽取的第 2 题 + 底部互动引导
+        const q = state.pickedQuestions[1] || QUESTION_BANK[1];
+        renderQuestionCard(ctx, theme, q, '第 2 题 / 共 3 题', '第 3 题在正文！评论区打字母看解析');
+      }
+    }
+
+    // 通用：绘制单道互动选择题卡片
+    function renderQuestionCard(ctx, theme, q, badgeText, footerText) {
+      ctx.fillStyle = theme.tagBg;
+      roundRect(ctx, 84, 96, 360, 68, 34);
+      ctx.fill();
+      ctx.fillStyle = theme.tagText;
+      ctx.font = `700 32px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, 264, 132);
+
+      // 题干
+      ctx.fillStyle = theme.text;
+      ctx.font = `800 50px ${FONT_FAMILY}`;
+      ctx.textBaseline = 'top';
+      let nextY = drawWrappedText(ctx, q.question, 84, 210, W - 168, 72, 'left');
+      let optY = Math.max(nextY + 40, 390);
+
+      // 四个选项卡片
+      q.options.forEach((opt) => {
+        ctx.fillStyle = theme.cardBg;
+        roundRect(ctx, 84, optY, W - 168, 170, 24);
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 字母圆标
+        ctx.fillStyle = theme.accent;
+        roundRect(ctx, 118, optY + 48, 74, 74, 18);
+        ctx.fill();
+        ctx.fillStyle = theme.accentText;
+        ctx.font = `800 40px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(opt.key, 155, optY + 86);
+
+        // 选项文字
+        ctx.fillStyle = theme.text;
+        ctx.font = `600 34px ${FONT_FAMILY}`;
+        ctx.textBaseline = 'top';
+        drawWrappedText(ctx, opt.text, 224, optY + 42, W - 340, 50, 'left');
+
+        optY += 196;
+      });
+
+      // 底部引导
+      ctx.fillStyle = theme.tagBg;
+      roundRect(ctx, 100, H - 170, W - 200, 88, 44);
+      ctx.fill();
+      ctx.fillStyle = theme.tagText;
+      ctx.font = `700 34px ${FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(footerText, W / 2, H - 124);
+    }
+
+    function renderAllCanvases() {
+      renderCanvas1();
+      renderCanvas2();
+      renderCanvas3();
+    }
+
+    /*************************************************************************
+     * 4. 文案与字数统计生成逻辑
+     *************************************************************************/
+    function updateTitleCount() {
+      const len = el.inputNoteTitle.value.length;
+      el.titleCountBadge.textContent = `${len} / 20`;
+      if (len > 20) {
+        el.titleCountBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+        el.titleWarn.classList.remove('hidden');
+      } else {
+        el.titleCountBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700';
+        el.titleWarn.classList.add('hidden');
+      }
+    }
+
+    function renderTitlePresets() {
+      const list = state.mode === 'old' ? OLD_TITLES : NEW_TITLES;
+      el.titlePresetList.innerHTML = '';
+      list.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.className = 'text-[11px] bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-2.5 py-1 rounded-lg transition text-left';
+        btn.textContent = `${t} (${t.length}字)`;
+        btn.onclick = () => {
+          el.inputNoteTitle.value = t;
+          updateTitleCount();
+        };
+        el.titlePresetList.appendChild(btn);
+      });
+    }
+
+    function fillCopyContent() {
+      if (state.mode === 'old') {
+        el.labelCanvas2.textContent = '图 2 · 雷达图示意';
+        el.labelCanvas3.textContent = '图 3 · 原型对比';
+        el.pickedQuestionsBox.classList.add('hidden');
+        el.commentBoxTitle.textContent = '评论区置顶话术（老号成交）';
+
+        el.inputNoteTitle.value = OLD_TITLES[state.coverIndex % OLD_TITLES.length];
+        el.inputNoteBody.value = `很多人想做副业或换赛道，最大的问题不是不努力，而是用自己最不擅长的模式去硬扛。\n\n这几天用 AI 搭了一套《底层商业天赋与职业赛道深度测评》，一共 24 道真实商业决策题，大概 2 分钟做完。\n\n测完会直接生成一份可视化报告：\n✅ 六维能力雷达图（量化你的破局、整合、敏锐、风控等禀赋）\n✅ 专属原型定位（看清你适合单干突围，还是借势深耕）\n✅ 4 个高匹配职业/副业清单\n✅ 内耗避坑与 90 天破局指南\n\n完整版工具已放在笔记下方商品卡片里，需要的朋友点开自取即可，测完可以直接保存完整报告长图。\n\n#副业推荐 #职业规划 #自我提升 #AI工具 #商业思维 #天赋测试`;
+
+        el.inputNoteComment.value = `完整版 24 题测评工具直接点笔记左下角商品卡片获取就行啦，浏览器打开约 2 分钟出完整六维雷达图报告～`;
+      } else {
+        el.labelCanvas2.textContent = '图 2 · 第 1 题';
+        el.labelCanvas3.textContent = '图 3 · 第 2 题';
+        el.pickedQuestionsBox.classList.remove('hidden');
+        el.commentBoxTitle.textContent = '评论区回复模板（按字母回复）';
+
+        el.inputNoteTitle.value = NEW_TITLES[state.coverIndex % NEW_TITLES.length];
+        const qList = state.pickedQuestions;
+        const formattedQs = qList.map((q, i) => {
+          const opts = q.options.map(o => `${o.key}. ${o.text}`).join('\n');
+          return `${i + 1}️⃣ ${q.question}\n${opts}`;
+        }).join('\n\n');
+
+        el.inputNoteBody.value = `别盲目跟风做副业了，凭第一反应选出你的 3 个答案：\n\n${formattedQs}\n\n👇 把你的 3 个字母（比如 AAA / BCD）打在评论区，我看到会给你回复对应的赚钱体质解析！\n\n#性格测试 #商业思维 #副业探索 #职业测试 #自我认知 #赚钱体质`;
+
+        el.inputNoteComment.value = `【选 A 多】敏捷破局型：嗅觉极敏锐、执行力强，适合轻资产、快周转的信息差或流量项目，忌讳陷入漫长准备期。\n\n【选 B 多】借势整合型：懂人情、重合作，单打独斗容易内耗，靠链接资源和专业背书变现最轻松。\n\n【选 C/D 多】壁垒深耕型：风控意识强、沉得住气，不适合追短平快风口，更适合打磨一门硬手艺或长期资产吃复利。`;
+      }
+
+      renderTitlePresets();
+      updateTitleCount();
+    }
+
+    function applyCoverPreset() {
+      const covers = state.mode === 'old' ? OLD_COVERS : NEW_COVERS;
+      const c = covers[state.coverIndex % covers.length];
+      el.inputTag.value = c.tag;
+      el.inputCoverTitle.value = c.title;
+      el.inputCoverSub.value = c.sub;
+      el.inputCoverFooter.value = c.footer;
+    }
+
+    /*************************************************************************
+     * 5. UI 渲染与事件绑定
+     *************************************************************************/
+    function renderThemeButtons() {
+      el.themeList.innerHTML = '';
+      THEMES.forEach(t => {
+        const active = t.id === state.themeId;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center gap-2 p-2 rounded-xl border text-left transition ${
+          active ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900' : 'border-zinc-200 hover:border-zinc-300 bg-white'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg shrink-0 border border-black/10 flex overflow-hidden">
+            <span class="w-1/2 h-full" style="background:${t.swatch[0]}"></span>
+            <span class="w-1/2 h-full" style="background:${t.swatch[1]}"></span>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-xs font-bold text-zinc-900 truncate">${t.name}</span>
+            <span class="block text-[10px] text-zinc-500">${t.desc}</span>
+          </span>
+        `;
+        btn.onclick = () => {
+          state.themeId = t.id;
+          renderThemeButtons();
+          renderAllCanvases();
+        };
+        el.themeList.appendChild(btn);
+      });
+    }
+
+    function updateModeButtons() {
+      const isOld = state.mode === 'old';
+      el.modeOld.className = `mode-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition text-center ${
+        isOld ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
+      }`;
+      el.modeNew.className = `mode-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition text-center ${
+        !isOld ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
+      }`;
+      el.modeHint.textContent = isOld
+        ? '老号（效率局）模式：展示雷达图打码与原型对比，文案去价格、去敏感词，引导点下方商品卡片。'
+        : '新号（互动引流）模式：随机抽取 3 道商业决策题排版成浅色卡片，配套 A/B/C/D 评论区解析模板。';
+    }
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      updateModeButtons();
+      applyCoverPreset();
+      fillCopyContent();
+      renderAllCanvases();
+    }
+
+    // 导出单张 Canvas 为 PNG
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // 兼容 iframe 的复制功能
+    function copyElementText(elementId) {
+      const input = document.getElementById(elementId);
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('已复制到剪贴板');
+      } catch (err) {
+        showToast('复制失败，请手动全选复制');
+      }
+      window.getSelection()?.removeAllRanges();
+    }
+
+    // 事件绑定
+    el.modeOld.onclick = () => switchMode('old');
+    el.modeNew.onclick = () => switchMode('new');
+
+    el.btnRandomTheme.onclick = () => {
+      const others = THEMES.filter(t => t.id !== state.themeId);
+      state.themeId = others[Math.floor(Math.random() * others.length)].id;
+      renderThemeButtons();
+      renderAllCanvases();
+      showToast('已切换新配色皮肤');
+    };
+
+    el.btnRandomAll.onclick = () => {
+      state.coverIndex += 1;
+      const others = THEMES.filter(t => t.id !== state.themeId);
+      state.themeId = others[Math.floor(Math.random() * others.length)].id;
+      pickRandomQuestions();
+      renderThemeButtons();
+      applyCoverPreset();
+      fillCopyContent();
+      renderAllCanvases();
+      showToast('已生成全新选题与配色');
+    };
+
+    el.btnRerollQuestions.onclick = () => {
+      pickRandomQuestions();
+      fillCopyContent();
+      renderAllCanvases();
+      showToast('已更换 3 道互动题');
+    };
+
+    // 输入实时重绘封面
+    [el.inputTag, el.inputCoverTitle, el.inputCoverSub, el.inputCoverFooter].forEach(inp => {
+      inp.addEventListener('input', renderCanvas1);
+    });
+    el.inputNoteTitle.addEventListener('input', updateTitleCount);
+
+    // 单图下载
+    document.querySelectorAll('.dl-single').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = btn.getAttribute('data-download');
+        const modePrefix = state.mode === 'old' ? '老号' : '新号';
+        downloadCanvas(document.getElementById(`canvas${idx}`), `xhs-${modePrefix}-图${idx}.png`);
+        showToast(`正在下载图 ${idx}`);
+      });
+    });
+
+    // 一键下载全部 3 张
+    el.btnDownloadAll.onclick = () => {
+      const modePrefix = state.mode === 'old' ? '老号' : '新号';
+      [1, 2, 3].forEach((idx, i) => {
+        setTimeout(() => {
+          downloadCanvas(document.getElementById(`canvas${idx}`), `xhs-${modePrefix}-图${idx}.png`);
+        }, i * 320);
+      });
+      showToast('正在依次下载全部 3 张高清图');
+    };
+
+    // 复制按钮
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => copyElementText(btn.getAttribute('data-copy')));
+    });
+
+    // 初始化启动
+    window.addEventListener('DOMContentLoaded', () => {
+      pickRandomQuestions();
+      renderThemeButtons();
+      updateModeButtons();
+      applyCoverPreset();
+      fillCopyContent();
+      renderAllCanvases();
+    });
+  </script>
+</body>
+</html>
